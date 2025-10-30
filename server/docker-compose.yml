@@ -1,0 +1,155 @@
+version: "3.9"
+
+services:
+  # Auth Service
+  auth-service:
+    build: ./auth-service
+    container_name: auth-service
+    restart: always
+    env_file:
+      - ./auth-service/.env.production
+    ports:
+      - "5001:5001"
+    depends_on:
+      - mongo
+      - rabbitmq
+
+  # User Address Service
+  user-address-service:
+    build: ./user-address-service
+    container_name: user-address-service
+    restart: always
+    env_file:
+      - ./user-address-service/.env.production
+    ports:
+      - "5002:5002"
+    depends_on:
+      - mongo
+      - rabbitmq
+      - redis
+
+  # Product Service
+  product-service:
+    build: ./product-service
+    container_name: product-service
+    restart: always
+    env_file:
+      - ./product-service/.env.production
+    ports:
+      - "5003:5003"
+    depends_on:
+      - mongo
+      - rabbitmq
+      - redis
+
+  # Cart Service
+  cart-service:
+    build: ./cart-service
+    container_name: cart-service
+    restart: always
+    env_file:
+      - ./cart-service/.env.production
+    ports:
+      - "5004:5004"
+    depends_on:
+      - mongo
+      - rabbitmq
+      - redis
+
+  # Order Service
+  order-service:
+    build: ./order-service
+    container_name: order-service
+    restart: always
+    env_file:
+      - ./order-service/.env.production
+    ports:
+      - "5005:5005"
+    depends_on:
+      - mongo
+      - rabbitmq
+      - redis
+
+  # Payment Service
+  payment-service:
+    build: ./payment-service
+    container_name: payment-service
+    restart: always
+    env_file:
+      - ./payment-service/.env.production
+    ports:
+      - "5006:5006"
+    depends_on:
+      - mongo
+      - rabbitmq
+
+  # Notification Service
+  notification-service:
+    build: ./notification-service
+    container_name: notification-service
+    restart: always
+    env_file:
+      - ./notification-service/.env.production
+    ports:
+      - "5007:5007"
+    depends_on:
+      - rabbitmq
+
+  # Review Service
+  review-service:
+    build: ./review-service
+    container_name: review-service
+    restart: always
+    env_file:
+      - ./review-service/.env.production
+    ports:
+      - "5008:5008"
+    depends_on:
+      - mongo
+      - rabbitmq
+      - redis
+
+  # API Gateway
+  api-gateway:
+    build: ./api-gateway
+    container_name: api-gateway
+    restart: always
+    env_file:
+      - ./api-gateway/.env.production
+    ports:
+      - "5000:5000"
+    depends_on:
+      - auth-service
+      - user-address-service
+      - product-service
+      - cart-service
+      - order-service
+      - payment-service
+      - notification-service
+
+  # RabbitMQ
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  # Redis (used by user-address-service)
+  redis:
+    image: redis:7.2
+    container_name: redis
+    ports:
+      - "6379:6379"
+
+  # MongoDB (shared or per-service)
+  mongo:
+    image: mongo:6.0
+    container_name: mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+volumes:
+  mongo_data:

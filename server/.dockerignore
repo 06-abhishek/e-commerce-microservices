@@ -1,0 +1,35 @@
+# Node modules (install inside container)
+node_modules
+npm-debug.log
+yarn-error.log
+pnpm-lock.yaml
+package-lock.json
+
+# Local environment files
+.env
+.env.local
+.env.development
+.env.test
+
+# TypeScript build output
+dist
+build
+
+# Logs
+*.log
+logs
+*.gz
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE / editor configs
+.vscode
+.idea
+*.sublime-project
+*.sublime-workspace
+
+# Docker itself
+Dockerfile*
+docker-compose*.yml

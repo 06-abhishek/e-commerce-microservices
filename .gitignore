@@ -1,0 +1,49 @@
+# Node modules
+node_modules/
+
+# Build output
+dist/
+build/
+.next/
+out/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+.env.*
+.env*
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# TypeScript
+*.tsbuildinfo
+
+# Cache / temp
+.cache/
+.tmp/
+
+# Uploads / storage
+uploads/
+public/uploads/
+
+# IDE / editor
+.vscode/
+.idea/
+
+# Coverage reports
+coverage/
+
+# Local data or mock DB
+data/
+
+package-lock.json
