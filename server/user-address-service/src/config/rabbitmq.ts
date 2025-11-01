@@ -5,27 +5,41 @@ import logger from "../utils/logger";
 let channel: amqp.Channel;
 
 export const connectRabbitMQ = async () => {
-  try {
-    const connection = await amqp.connect(
-      env.RABBITMQ_URL || "amqp://localhost"
-    );
-    channel = await connection.createChannel();
+  const RABBITMQ_URL = env.RABBITMQ_URL || "amqp://rabbitmq:5672";
+  let retries = 5;
 
-    logger.info("RabbitMQ connected successfully.");
+  while (retries) {
+    try {
+      logger.info(`Connecting to RabbitMQ at ${RABBITMQ_URL}...`);
+      const connection = await amqp.connect(RABBITMQ_URL);
+      channel = await connection.createChannel();
 
-    return channel;
-  } catch (error) {
-    logger.error("RabbitMQ connection error:", error);
-    throw error;
+      connection.on("close", () => {
+        logger.error("RabbitMQ connection closed! Retrying...");
+        channel = null as any;
+        setTimeout(connectRabbitMQ, 5000);
+      });
+
+      logger.info("RabbitMQ connected successfully.");
+      return channel;
+    } catch (error: any) {
+      retries -= 1;
+      logger.error(
+        `RabbitMQ connection failed (${error.message}). Retries left: ${retries}`
+      );
+      if (retries === 0)
+        throw new Error(
+          "Could not connect to RabbitMQ after multiple attempts."
+        );
+      await new Promise((res) => setTimeout(res, 5000));
+    }
   }
 };
 
 export const getChannel = () => {
-  if (!channel) {
+  if (!channel)
     throw new Error(
       "RabbitMQ channel not initialized. Call connectRabbitMQ() first."
     );
-  }
-
   return channel;
 };
